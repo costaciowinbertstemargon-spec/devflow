@@ -26,6 +26,10 @@ export async function createComment(
         throw new Error("Task not found");
     }
 
+    if (task.archivedAt) {
+        throw new Error("Cannot comment on an archived task");
+    }
+
     const membership = 
         await prisma.organizationMember.findUnique({
             where: {

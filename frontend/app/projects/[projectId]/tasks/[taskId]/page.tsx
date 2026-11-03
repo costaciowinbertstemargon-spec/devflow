@@ -763,6 +763,8 @@ export default function TaskDetailsPage() {
         }
     }
 
+    const isArchived = Boolean(task?.archivedAt);
+
     const availableTaskMembers = organizationMembers.filter(
         (member) =>
             member.userId !== task?.assigneeId &&
@@ -776,8 +778,8 @@ export default function TaskDetailsPage() {
     return (
         <ProtectedRoute>
             <AppShell>
-                <div className="w-full max-w-4xl mx-auto">
-                    <div className="mb-6">
+                <div className="mx-auto w-full max-w-[1500px] px-4 py-1 sm:px-6 lg:px-8">
+                    <div className="mb-6 flex items-center justify-between">
                         <Link
                             href={`/projects/${projectId}`}
                             className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
@@ -819,503 +821,535 @@ export default function TaskDetailsPage() {
                         </div>
                     )}
 
-                    {!loading &&
-                        !error &&
-                        task && (
-                            <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-                                <div className="border-b border-[var(--border)] p-5 sm:p-6">
-                                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                                        <div className="min-w-0">
-                                            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                                                Task
-                                            </p>
+                    {!loading && !error && task && (
+                        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)]">
+                            <div className="min-w-0 space-y-6">
+                                <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+                                    <div className="border-b border-[var(--border)] bg-gradient-to-r from-[var(--surface)] to-[var(--surface-subtle)] p-5 sm:p-7">
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                                                    Task
+                                                </p>
 
-                                            <h1 className="mt-2 text-2xl font-bold tracking-tight">
-                                                {task.title}
-                                            </h1>
+                                                <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+                                                    {task.title}
+                                                </h1>
+                                                {isArchived && (
+                                                    <p className="mt-3 inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                                                        Archived · Read only
+                                                    </p>
+                                                )}
+                                            </div>
+                                            {canEditTask && !isArchived && (
+                                                <button
+                                                    ref={editTaskButtonRef}
+                                                    type="button"
+                                                    onClick={openEditTask}
+                                                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                                                >
+                                                    <Pencil size={16} />
+                                                    Edit
+                                                </button>
+                                            )}
                                         </div>
-                                        {canEditTask && (
-                                            <button
-                                                ref={editTaskButtonRef}
-                                                type="button"
-                                                onClick={openEditTask}
-                                                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+
+                                        <div className="mt-3 flex flex-wrap gap-3">
+                                            <span className="inline-flex items-center gap-2 rounded-lg bg-[var(--surface-subtle)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)]">
+                                                {getStatusIcon(
+                                                    task.status
+                                                )}
+
+                                                {formatStatus(
+                                                    task.status
+                                                )}
+                                            </span>
+
+                                            <span
+                                                className={`inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium ${getPriorityClass(
+                                                    task.priority
+                                                )}`}
                                             >
-                                                <Pencil size={16} />
-                                                Edit
-                                            </button>
-                                        )}
+                                                {formatPriority(
+                                                    task.priority
+                                                )}
+                                            </span>
+                                        </div>
                                     </div>
 
-                                    <div className="mt-6 flex flex-wrap gap-3">
-                                        <span className="inline-flex items-center gap-2 rounded-lg bg-[var(--surface-subtle)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)]">
-                                            {getStatusIcon(
-                                                task.status
-                                            )}
+                                    <div className="p-5 sm:p-6">
+                                        <div>
+                                            <h2 className="text-sm font-semibold">
+                                                Description
+                                            </h2>
 
-                                            {formatStatus(
-                                                task.status
-                                            )}
-                                        </span>
+                                            <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[var(--text-secondary)]">
+                                                {task.description ||
+                                                    "No description provided."}
+                                            </p>
+                                        </div>
 
-                                        <span
-                                            className={`inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium ${getPriorityClass(
-                                                task.priority
-                                            )}`}
-                                        >
-                                            {formatPriority(
-                                                task.priority
-                                            )}
-                                        </span>
-                                    </div>
-                                </div>
+                                        <div className="mt-3 grid gap-5 sm:grid-cols-2">
+                                            <div className="rounded-xl border border-[var(--border)] p-4">
+                                                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                                                    <CalendarDays size={15} />
+                                                    Due Date
+                                                </div>
 
-                                <div className="p-5 sm:p-6">
-                                    <div>
-                                        <h2 className="text-sm font-semibold">
-                                            Description
-                                        </h2>
-
-                                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--text-secondary)]">
-                                            {task.description ||
-                                                "No description provided."}
-                                        </p>
-                                    </div>
-
-                                    <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                                        <div className="rounded-xl border border-[var(--border)] p-4">
-                                            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                                                <CalendarDays size={15} />
-                                                Due Date
+                                                <p className="mt-2 text-sm font-medium">
+                                                    {task.dueDate
+                                                        ? new Date(
+                                                            task.dueDate
+                                                        ).toLocaleDateString()
+                                                        : "No due date"}
+                                                </p>
                                             </div>
 
-                                            <p className="mt-2 text-sm font-medium">
-                                                {task.dueDate
-                                                    ? new Date(
-                                                          task.dueDate
-                                                      ).toLocaleDateString()
-                                                    : "No due date"}
+                                            <div className="rounded-xl border border-[var(--border)] p-4">
+                                                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                                                    Assignee
+                                                </p>
+
+                                                <p className="mt-2 text-sm font-medium">
+                                                    {task.assignee?.name ||
+                                                        "Unassigned"}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-5 border-t border-[var(--border)] pt-5">
+                                            <p className="text-xs text-[var(--text-muted)]">
+                                                Task ID
+                                            </p>
+
+                                            <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
+                                                {task.id}
                                             </p>
                                         </div>
 
-                                        <div className="rounded-xl border border-[var(--border)] p-4">
-                                            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                                                Assignee
-                                            </p>
-
-                                            <p className="mt-2 text-sm font-medium">
-                                                {task.assignee?.name ||
-                                                    "Unassigned"}
-                                            </p>
-                                        </div>
                                     </div>
-
-                                    <div className="mt-8 border-t border-[var(--border)] pt-5">
-                                        <p className="text-xs text-[var(--text-muted)]">
-                                            Task ID
-                                        </p>
-
-                                        <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
-                                            {task.id}
-                                        </p>
-                                    </div>
-
                                 </div>
-                                <div className="border-t border-slate-200 pt-5">
-                                    <div className="mb-3 flex items-center justify-between">
-                                        <div>
-                                            <h3 className="text-sm font-semibold text-slate-900">
-                                                Collaborators
-                                            </h3>
-                                            <p className="mt-1 text-xs text-slate-500">
-                                                People working on this task
-                                            </p>
-                                        </div>
+
+                                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+                                    <div className="border-b border-[var(--border)] bg-[var(--surface-subtle)]/40 px-5 py-5 sm:px-6">
+                                        <h2 className="text-lg font-semibold">
+                                            Comments
+                                        </h2>
+
+                                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                                            Discuss this task with your team.
+                                        </p>
                                     </div>
 
-                                    <div className="space-y-2">
-                                        {taskMembers.length === 0 ? (
-                                            <p className="text-sm text-slate-500">
-                                                No additional collaborators.
-                                            </p>
-                                        ) : (
-                                            taskMembers.map((member) => (
-                                                <div
-                                                    key={member.id}
-                                                    className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5"
-                                                >
-                                                    <div className="flex min-w-0 items-center gap-3">
-                                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
-                                                            {member.user.name
-                                                                .slice(0, 2)
-                                                                .toUpperCase()}
-                                                        </div>
+                                    <div className="p-5 sm:p-6">
+                                        <div className="max-h-[min(52vh,560px)] min-h-[180px] overflow-y-auto overscroll-contain pr-2">
+                                        {commentsLoading && (
+                                            <div className="space-y-4">
+                                                {[1, 2].map((item) => (
+                                                    <div
+                                                        key={item}
+                                                        className="flex gap-3"
+                                                    >
+                                                        <div className="h-9 w-9 animate-pulse rounded-full bg-[var(--surface-subtle)]" />
 
-                                                        <div className="min-w-0">
-                                                            <p className="truncate text-sm font-medium text-slate-900">
-                                                                {member.user.name}
-                                                            </p>
+                                                        <div className="flex-1">
+                                                            <div className="h-4 w-32 animate-pulse rounded bg-[var(--surface-subtle)]" />
 
-                                                            <p className="truncate text-xs text-slate-500">
-                                                                {member.user.email}
-                                                            </p>
+                                                            <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-[var(--surface-subtle)]" />
                                                         </div>
                                                     </div>
-
-                                                    {canEditTask && (
-                                                        <button
-                                                            type="button"
-                                                            disabled={
-                                                                removingTaskMember === member.userId
-                                                            }
-                                                            onClick={() =>
-                                                                handleRemoveTaskMember(
-                                                                    member.userId
-                                                                )
-                                                            }
-                                                            className="ml-3 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                                        >
-                                                            {removingTaskMember === member.userId
-                                                                ? "Removing..."
-                                                                : "Remove"}
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            ))
+                                                ))}
+                                            </div>
                                         )}
-                                    </div>
 
-                                    {canEditTask && (
-                                        <div className="mt-4">
-                                            <div className="flex gap-2">
-                                                <select
-                                                    value={selectedTaskMember}
-                                                    onChange={(event) =>
-                                                        setSelectedTaskMember(
-                                                            event.target.value
-                                                        )
-                                                    }
-                                                    disabled={availableTaskMembers.length === 0}
-                                                    className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                                        {!commentsLoading && commentsError && (
+                                            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                                                <p
+                                                    role="alert"
+                                                    className="text-sm text-red-700"
                                                 >
-                                                    <option value="">
-                                                        {availableTaskMembers.length === 0
-                                                            ? "No collaborators available"
-                                                            : "Add a collaborator"}
-                                                    </option>
-
-                                                    {availableTaskMembers.map((member) => (
-                                                        <option
-                                                            key={member.userId}
-                                                            value={member.userId}
-                                                        >
-                                                            {member.user.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                                    {commentsError}
+                                                </p>
 
                                                 <button
                                                     type="button"
-                                                    disabled={
-                                                        !selectedTaskMember ||
-                                                        addingTaskMember
-                                                    }
-                                                    onClick={handleAddTaskMember}
-                                                    className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    onClick={handleRetryComments}
+                                                    className="mt-3 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-100"
                                                 >
-                                                    {addingTaskMember
-                                                        ? "Adding..."
-                                                        : "Add"}
+                                                    Retry
                                                 </button>
                                             </div>
+                                        )}
 
-                                            {taskMemberError && (
-                                                <p className="mt-2 text-xs text-red-600">
-                                                    {taskMemberError}
-                                                </p>
+                                        {!commentsLoading &&
+                                            !commentsError &&
+                                            comments.length === 0 && (
+                                                <div className="py-8 text-center">
+                                                    <p className="text-sm font-medium">
+                                                        No comments yet
+                                                    </p>
+
+                                                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                                                        Start the conversation about this task.
+                                                    </p>
+                                                </div>
                                             )}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    
-                    {!loading && !error && task && (
-                        <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-                            <div className="border-b border-[var(--border)] px-5 py-5 sm:px-6">
-                                <h2 className="text-lg font-semibold">
-                                    Comments
-                                </h2>
 
-                                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                                    Discuss this task with your team.
-                                </p>
-                            </div>
-
-                            <div className="p-5 sm:p-6">
-                                {commentsLoading && (
-                                    <div className="space-y-4">
-                                        {[1, 2].map((item) => (
-                                            <div
-                                                key={item}
-                                                className="flex gap-3"
-                                            >
-                                                <div className="h-9 w-9 animate-pulse rounded-full bg-[var(--surface-subtle)]" />
-
-                                                <div className="flex-1">
-                                                    <div className="h-4 w-32 animate-pulse rounded bg-[var(--surface-subtle)]" />
-
-                                                    <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-[var(--surface-subtle)]" />
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {!commentsLoading && commentsError && (
-                                    <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                                        <p
-                                            role="alert"
-                                            className="text-sm text-red-700"
-                                        >
-                                            {commentsError}
-                                        </p>
-
-                                        <button
-                                            type="button"
-                                            onClick={handleRetryComments}
-                                            className="mt-3 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-100"
-                                        >
-                                            Retry
-                                        </button>
-                                    </div>
-                                )}
-
-                                {!commentsLoading &&
-                                    !commentsError &&
-                                    comments.length === 0 && (
-                                        <div className="py-8 text-center">
-                                            <p className="text-sm font-medium">
-                                                No comments yet
-                                            </p>
-
-                                            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                                                Start the conversation about this task.
-                                            </p>
-                                        </div>
-                                    )}
-
-                                {!commentsLoading &&
-                                    !commentsError &&
-                                    comments.length > 0 && (
-                                        <div className="space-y-6">
-                                            {comments.map((comment) => (
-                                                <div
-                                                    key={comment.id}
-                                                    className="flex gap-3"
-                                                >
-                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--primary)]">
-                                                        {comment.user.name
-                                                            .trim()
-                                                            .slice(0, 2)
-                                                            .toUpperCase()}
-                                                    </div>
-
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex flex-wrap items-baseline gap-2">
-                                                            <p className="text-sm font-semibold">
-                                                                {comment.user.name}
-                                                            </p>
-
-                                                            <p className="text-xs text-[var(--text-muted)]">
-                                                                {new Date(
-                                                                    comment.createdAt
-                                                                ).toLocaleString()}
-                                                            </p>
-                                                        </div>
-
-                                                        <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[var(--text-secondary)] [overflow-wrap:anywhere]">
-                                                            {comment.content}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                <form
-                                    onSubmit={handleCreateComment}
-                                    className="mt-8 border-t border-[var(--border)] pt-6"
-                                >
-                                    <label
-                                        htmlFor="task-comment"
-                                        className="mb-2 block text-sm font-semibold"
-                                    >
-                                        Add a comment
-                                    </label>
-
-                                    <textarea
-                                        id="task-comment"
-                                        value={commentText}
-                                        onChange={(event) =>
-                                            setCommentText(
-                                                event.target.value
-                                            )
-                                        }
-                                        rows={4}
-                                        placeholder="Write a comment..."
-                                        className="w-full resize-none rounded-xl border border-[var(--border)] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--accent)]/10 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
-                                    />
-                                
-                                    <div className="mt-1 flex justify-end">
-                                        <span
-                                            className={`text-xs ${
-                                                commentText.length > 500
-                                                    ? "text-red-600"
-                                                    : "text-[var(--text-muted)]"
-                                            }`}
-                                        >
-                                            {commentText.length}/500
-                                        </span>
-                                    </div>
-
-                                    <div className="mt-3 flex justify-end">
-                                        <button
-                                            type="submit"
-                                            disabled={
-                                                submittingComment ||
-                                                !commentText.trim() ||
-                                                commentText.length > 500
-                                            }
-                                            className="rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-                                        >
-                                            {submittingComment
-                                                ? "Posting..."
-                                                : "Post comment"}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    )}
-
-                    {!loading && !error && task && (
-                        <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-                            <div className="border-b border-[var(--border)] px-5 py-5 sm:px-6">
-                                <h2 className="text-lg font-semibold">
-                                    Activity
-                                </h2>
-
-                                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                                    A history of changes and actions on this task.
-                                </p>
-                            </div>
-
-                            <div className="p-5 sm:p-6">
-                                {activitiesLoading && (
-                                    <div className="space-y-6">
-                                        {[1, 2, 3].map((item) => (
-                                            <div
-                                                key={item}
-                                                className="flex gap-3"
-                                            >
-                                                <div className="h-9 w-9 animate-pulse rounded-full bg-[var(--surface-subtle)]" />
-
-                                                <div className="flex-1">
-                                                    <div className="h-4 w-64 animate-pulse rounded bg-[var(--surface-subtle)]" />
-
-                                                    <div className="mt-2 h-3 w-32 animate-pulse rounded bg-[var(--surface-subtle)]" />
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {!activitiesLoading && activitiesError && (
-                                    <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                                        <p
-                                            role="alert"
-                                            className="text-sm text-red-700"
-                                        >
-                                            {activitiesError}
-                                        </p>
-
-                                        <button
-                                            type="button"
-                                            onClick={handleRetryActivities}
-                                            className="mt-3 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-100"
-                                        >
-                                            Retry
-                                        </button>
-                                    </div>
-                                )}
-
-                                {!activitiesLoading &&
-                                    !activitiesError &&
-                                    activities.length === 0 && (
-                                        <div className="py-8 text-center">
-                                            <p className="text-sm font-medium">
-                                                No activity yet
-                                            </p>
-
-                                            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                                                Changes to this task will appear here.
-                                            </p>
-                                        </div>
-                                    )}
-
-                                {!activitiesLoading &&
-                                    !activitiesError &&
-                                    activities.length > 0 && (
-                                        <div className="relative">
-                                            <div className="absolute bottom-0 left-4 top-0 w-px bg-[var(--border)]" />
-
-                                            <div className="space-y-7">
-                                                {activities.map(
-                                                    (activity) => (
+                                        {!commentsLoading &&
+                                            !commentsError &&
+                                            comments.length > 0 && (
+                                                <div className="space-y-6">
+                                                    {comments.map((comment) => (
                                                         <div
-                                                            key={activity.id}
-                                                            className="relative flex gap-3 sm:gap-4"
+                                                            key={comment.id}
+                                                            className="flex gap-3"
                                                         >
-                                                            <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--primary)]">
-                                                                {activity.user.name
+                                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--primary)]">
+                                                                {comment.user.name
                                                                     .trim()
                                                                     .slice(0, 2)
                                                                     .toUpperCase()}
                                                             </div>
 
-                                                            <div className="min-w-0 flex-1 pt-0.5">
-                                                                <div className="flex flex-wrap items-baseline gap-1.5">
-                                                                    <span className="text-sm font-semibold">
-                                                                        {
-                                                                            activity
-                                                                                .user
-                                                                                .name
-                                                                        }
-                                                                    </span>
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex flex-wrap items-baseline gap-2">
+                                                                    <p className="text-sm font-semibold">
+                                                                        {comment.user.name}
+                                                                    </p>
 
-                                                                    <span className="text-sm text-[var(--text-secondary)]">
-                                                                        {getActivityMessage(
-                                                                            activity
-                                                                        )}
-                                                                    </span>
+                                                                    <p className="text-xs text-[var(--text-muted)]">
+                                                                        {new Date(
+                                                                            comment.createdAt
+                                                                        ).toLocaleString()}
+                                                                    </p>
                                                                 </div>
 
-                                                                <p className="mt-1 text-xs text-[var(--text-muted)]">
-                                                                    {new Date(
-                                                                        activity.createdAt
-                                                                    ).toLocaleString()}
+                                                                <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[var(--text-secondary)] [overflow-wrap:anywhere]">
+                                                                    {comment.content}
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                    )
+                                                    ))}
+                                                </div>
+                                            )}
+                                        
+                                        </div>
+
+                                        {isArchived ? (
+                                            <p className="mt-8 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                                                This task is archived. Comments are disabled until the
+                                                task is restored.
+                                            </p>
+                                        ) : (                                
+                                            <form
+                                                onSubmit={handleCreateComment}
+                                                className="mt-8 border-t border-[var(--border)] pt-6"
+                                            >
+                                                <label
+                                                    htmlFor="task-comment"
+                                                    className="mb-2 block text-sm font-semibold"
+                                                >
+                                                    Add a comment
+                                                </label>
+
+                                                <textarea
+                                                    id="task-comment"
+                                                    value={commentText}
+                                                    onChange={(event) =>
+                                                        setCommentText(
+                                                            event.target.value
+                                                        )
+                                                    }
+                                                    rows={4}
+                                                    placeholder="Write a comment..."
+                                                    className="w-full resize-none rounded-xl border border-[var(--border)] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--accent)]/10 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                                                />
+                                            
+                                                <div className="mt-1 flex justify-end">
+                                                    <span
+                                                        className={`text-xs ${
+                                                            commentText.length > 500
+                                                                ? "text-red-600"
+                                                                : "text-[var(--text-muted)]"
+                                                        }`}
+                                                    >
+                                                        {commentText.length}/500
+                                                    </span>
+                                                </div>
+
+                                                <div className="mt-3 flex justify-end">
+                                                    <button
+                                                        type="submit"
+                                                        disabled={
+                                                            submittingComment ||
+                                                            !commentText.trim() ||
+                                                            commentText.length > 500
+                                                        }
+                                                        className="rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                                                    >
+                                                        {submittingComment
+                                                            ? "Posting..."
+                                                            : "Post comment"}
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <aside className="min-w-0 space-y-6">
+
+                                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+                                    <div className="border-b border-[var(--border)] px-5 py-4 sm:px-6">
+                                        <div>
+                                            <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                                                Collaborators
+                                            </h3>
+                                            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                                                People working on this task
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="p-5 sm:p-6">
+                                        <div className="space-y-3">
+                                            {taskMembers.length === 0 ? (
+                                                <p className="rounded-xl bg-[var(--surface-subtle)] px-4 py-5 text-center text-sm text-[var(--text-secondary)]">
+                                                    No additional collaborators yet.
+                                                </p>
+                                            ) : (
+                                                taskMembers.map((member) => (
+                                                    <div
+                                                        key={member.id}
+                                                        className="flex items-center justify-between rounded-xl border border-[var(--border)] px-4 py-3"
+                                                    >
+                                                        <div className="flex min-w-0 items-center gap-3">
+                                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface-subtle)] text-sm font-semibold text-[var(--primary)]">
+                                                                {member.user.name
+                                                                    .slice(0, 2)
+                                                                    .toUpperCase()}
+                                                            </div>
+
+                                                            <div className="min-w-0">
+                                                                <p className="truncate text-sm font-semibold">
+                                                                    {member.user.name}
+                                                                </p>
+                                                                <p className="truncate text-xs text-[var(--text-secondary)]">
+                                                                    {member.user.email}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        {canEditTask && !isArchived && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={removingTaskMember === member.userId}
+                                                                onClick={() =>
+                                                                    handleRemoveTaskMember(member.userId)
+                                                                }
+                                                                className="ml-3 shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                                                            >
+                                                                {removingTaskMember === member.userId
+                                                                    ? "Removing..."
+                                                                    : "Remove"}
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+
+                                        {canEditTask && !isArchived && (
+                                            <div className="mt-5 border-t border-[var(--border)] pt-5">
+                                                <label className="mb-2 block text-sm font-semibold">
+                                                    Add collaborator
+                                                </label>
+
+                                                <div className="flex flex-col gap-2 sm:flex-row">
+                                                    <select
+                                                        value={selectedTaskMember}
+                                                        onChange={(event) =>
+                                                            setSelectedTaskMember(event.target.value)
+                                                        }
+                                                        disabled={availableTaskMembers.length === 0}
+                                                        className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm outline-none focus:border-[var(--primary)] disabled:opacity-50"
+                                                    >
+                                                        <option value="">
+                                                            {availableTaskMembers.length === 0
+                                                                ? "No collaborators available"
+                                                                : "Select a team member"}
+                                                        </option>
+
+                                                        {availableTaskMembers.map((member) => (
+                                                            <option
+                                                                key={member.userId}
+                                                                value={member.userId}
+                                                            >
+                                                                {member.user.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+
+                                                    <button
+                                                        type="button"
+                                                        disabled={!selectedTaskMember || addingTaskMember}
+                                                        onClick={handleAddTaskMember}
+                                                        className="rounded-xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        {addingTaskMember ? "Adding..." : "Add"}
+                                                    </button>
+                                                </div>
+
+                                                {taskMemberError && (
+                                                    <p className="mt-2 text-xs text-red-600">
+                                                        {taskMemberError}
+                                                    </p>
                                                 )}
                                             </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {!loading && !error && task && (
+                                    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+                                        <div className="border-b border-[var(--border)] bg-[var(--surface-subtle)]/40 px-5 py-5 sm:px-6">
+                                            <h2 className="text-lg font-semibold">
+                                                Activity
+                                            </h2>
+
+                                            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                                                A history of changes and actions on this task.
+                                            </p>
                                         </div>
-                                    )}
-                            </div>
+
+                                        <div className="max-h-[calc(100vh-230px)] overflow-y-auto p-5 sm:p-6">
+                                            {activitiesLoading && (
+                                                <div className="space-y-6">
+                                                    {[1, 2, 3].map((item) => (
+                                                        <div
+                                                            key={item}
+                                                            className="flex gap-3"
+                                                        >
+                                                            <div className="h-9 w-9 animate-pulse rounded-full bg-[var(--surface-subtle)]" />
+
+                                                            <div className="flex-1">
+                                                                <div className="h-4 w-64 animate-pulse rounded bg-[var(--surface-subtle)]" />
+
+                                                                <div className="mt-2 h-3 w-32 animate-pulse rounded bg-[var(--surface-subtle)]" />
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {!activitiesLoading && activitiesError && (
+                                                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                                                    <p
+                                                        role="alert"
+                                                        className="text-sm text-red-700"
+                                                    >
+                                                        {activitiesError}
+                                                    </p>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleRetryActivities}
+                                                        className="mt-3 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-100"
+                                                    >
+                                                        Retry
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            {!activitiesLoading &&
+                                                !activitiesError &&
+                                                activities.length === 0 && (
+                                                    <div className="py-8 text-center">
+                                                        <p className="text-sm font-medium">
+                                                            No activity yet
+                                                        </p>
+
+                                                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                                                            Changes to this task will appear here.
+                                                        </p>
+                                                    </div>
+                                                )}
+
+                                            {!activitiesLoading &&
+                                                !activitiesError &&
+                                                activities.length > 0 && (
+                                                    <div className="relative">
+                                                        <div className="absolute bottom-0 left-4 top-0 w-px bg-[var(--border)]" />
+
+                                                        <div className="space-y-7">
+                                                            {activities.map(
+                                                                (activity) => (
+                                                                    <div
+                                                                        key={activity.id}
+                                                                        className="relative flex gap-3 sm:gap-4"
+                                                                    >
+                                                                        <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--primary)]">
+                                                                            {activity.user.name
+                                                                                .trim()
+                                                                                .slice(0, 2)
+                                                                                .toUpperCase()}
+                                                                        </div>
+
+                                                                        <div className="min-w-0 flex-1 pt-0.5">
+                                                                            <div className="flex flex-wrap items-baseline gap-1.5">
+                                                                                <span className="text-sm font-semibold">
+                                                                                    {
+                                                                                        activity
+                                                                                            .user
+                                                                                            .name
+                                                                                    }
+                                                                                </span>
+
+                                                                                <span className="text-sm text-[var(--text-secondary)]">
+                                                                                    {getActivityMessage(
+                                                                                        activity
+                                                                                    )}
+                                                                                </span>
+                                                                            </div>
+
+                                                                            <p className="mt-1 text-xs text-[var(--text-muted)]">
+                                                                                {new Date(
+                                                                                    activity.createdAt
+                                                                                ).toLocaleString()}
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                )
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                        </div>
+                                    </div>
+                                    
+                                )}
+
+                                {/* NEW CONTAINER - CONTENT TO BE ADDED LATER */}
+                                <div className="min-h-[180px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+                                    <div className="border-b border-[var(--border)] px-5 py-4 sm:px-6">
+                                        <h2 className="text-base font-semibold">
+                                            New Section
+                                        </h2>
+                                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                                            Content will be added here.
+                                        </p>
+                                    </div>
+
+                                    <div className="p-5 sm:p-6 h-[256px]">
+                                        {/* Future content */}
+                                    </div>
+                                </div>
+
+                            </aside>
                         </div>
                     )}
+
 
                     {editTaskModalOpen && (
                         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 px-4 py-8 backdrop-blur-sm">

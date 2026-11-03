@@ -58,6 +58,16 @@ export async function createCommentController(
                 message: error.message,
             });
         }
+
+        if (
+            error instanceof Error &&
+            error.message === "Cannot comment on an archived task"
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: error.message,
+            });
+        }
         
         console.error(error);
 

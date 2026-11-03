@@ -75,6 +75,27 @@ export async function createTaskController(
 
         if (
             error instanceof Error &&
+            error.message === "Assignee not found"
+        ) {
+            return res.status(404).json({
+                status: "error",
+                message: error.message,
+            });
+        }
+
+        if (
+            error instanceof Error &&
+            error.message ===
+                "You are not a member of this organization"
+        ) {
+            return res.status(403).json({
+                status: "error",
+                message: error.message,
+            });
+        }
+
+        if (
+            error instanceof Error &&
             error.message === "Assignee is not a member of the project organization"
         ) {
             return res.status(403).json({
@@ -176,6 +197,39 @@ export async function updateTaskController(
             error instanceof Error &&
             error.message ===
                 "Assignee is not a member of the project organization"
+        ) {
+            return res.status(403).json({
+                status: "error",
+                message: error.message,
+            });
+        }
+
+        if (
+            error instanceof Error &&
+            error.message.includes(
+                "already a collaborator on this task"
+            )
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: error.message,
+            });
+        }
+
+        if (
+            error instanceof Error &&
+            error.message === "Cannot update an archived task"
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: error.message,
+            });
+        }
+
+        if (
+            error instanceof Error &&
+            error.message ===
+                "You do not have permission to update this task"
         ) {
             return res.status(403).json({
                 status: "error",
@@ -450,8 +504,25 @@ export async function getTaskMembersController(
                 ? error.message
                 : "Failed to get task members";
 
-        return res.status(400).json({
-            message,
+        if (message === "Task not found") {
+            return res.status(404).json({
+                status: "error",
+                message,
+            });
+        }
+
+        if (message === "You are not a member of this organization") {
+            return res.status(403).json({
+                status: "error",
+                message,
+            });
+        }
+
+        console.error(error);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Failed to get task members",
         });
     }
 }
@@ -495,7 +566,25 @@ export async function addTaskMemberController(
                 ? error.message
                 : "Failed to add task member";
 
+        if (message === "Task not found") {
+            return res.status(404).json({
+                status: "error",
+                message,
+            });
+        }
+
+        if (
+            message === "You are not a member of this organization" ||
+            message === "You do not have permission to manage task members"
+        ) {
+            return res.status(403).json({
+                status: "error",
+                message,
+            });
+        }
+
         return res.status(400).json({
+            status: "error",
             message,
         });
     }
@@ -541,7 +630,25 @@ export async function removeTaskMemberController(
                 ? error.message
                 : "Failed to remove task member";
 
+        if (message === "Task not found") {
+            return res.status(404).json({
+                status: "error",
+                message,
+            });
+        }
+
+        if (
+            message === "You are not a member of this organization" ||
+            message === "You do not have permission to manage task members"
+        ) {
+            return res.status(403).json({
+                status: "error",
+                message,
+            });
+        }
+
         return res.status(400).json({
+            status: "error",
             message,
         });
     }
@@ -593,6 +700,17 @@ export async function archiveTaskController(
                 error.message.includes(
                     "permission to archive"
                 )
+            ) {
+                return res.status(403).json({
+                    status: "error",
+                    message: error.message,
+                });
+            }
+
+            if (
+                error instanceof Error &&
+                error.message ===
+                    "You do not have permission to update this task"
             ) {
                 return res.status(403).json({
                     status: "error",

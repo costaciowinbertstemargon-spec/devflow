@@ -152,6 +152,10 @@ export async function updateTask(
         throw new Error("Task not found");
     }
 
+    if (existingTask.archivedAt) {
+        throw new Error("Cannot update an archived task");
+    }
+
     const membership = await prisma.organizationMember.findUnique({
         where: {
             userId_organizationId: {
@@ -163,6 +167,15 @@ export async function updateTask(
 
     if (!membership) {
         throw new Error("You are not a member of this organization");
+    }
+
+    if (
+        membership.role !== "OWNER" &&
+        membership.role !== "ADMIN"
+    ) {
+        throw new Error(
+            "You do not have permission to update this task"
+        );
     }
 
     if (input.assigneeId) {
@@ -189,6 +202,22 @@ export async function updateTask(
         if (!assigneeMembership) {
             throw new Error(
                 "Assignee is not a member of the project organization"
+            );
+        }
+
+
+        const existingCollaborator = await prisma.taskMember.findUnique({
+            where: {
+                taskId_userId: {
+                    taskId,
+                    userId: input.assigneeId,
+                },
+            },
+        });
+
+        if (existingCollaborator) {
+            throw new Error(
+                "This user is already a collaborator on this task. Remove them as a collaborator before assigning them."
             );
         }
     }
@@ -372,7 +401,7 @@ export async function getProjectTasks(
     });
 
     if (!project) {
-        throw new Error("project not found");
+        throw new Error("Project not found");
     }
 
     const membership =
@@ -591,6 +620,8 @@ export async function addTaskMember(
         },
         select: {
             id: true,
+            assigneeId: true,
+            archivedAt: true,
             project: {
                 select: {
                     organizationId: true,
@@ -601,6 +632,18 @@ export async function addTaskMember(
 
     if (!task) {
         throw new Error("Task not found");
+    }
+
+    if (task.archivedAt) {
+        throw new Error(
+            "Cannot add collaborators to an archived task"
+        );
+    }
+
+    if (task.assigneeId === memberUserId) {
+        throw new Error(
+            "The task assignee cannot also be added as a collaborator"
+        );
     }
 
     const requesterMembership =
@@ -617,6 +660,15 @@ export async function addTaskMember(
     if (!requesterMembership) {
         throw new Error(
             "You are not a member of this organization"
+        );
+    }
+
+    if (
+        requesterMembership.role !== "OWNER" &&
+        requesterMembership.role !== "ADMIN"
+    ) {
+        throw new Error(
+            "You do not have permission to manage task members"
         );
     }
 
@@ -681,6 +733,7 @@ export async function removeTaskMember(
         },
         select: {
             id: true,
+            archivedAt: true,
             project: {
                 select: {
                     organizationId: true,
@@ -691,6 +744,12 @@ export async function removeTaskMember(
 
     if (!task) {
         throw new Error("Task not found");
+    }
+
+    if (task.archivedAt) {
+        throw new Error(
+            "Cannot remove collaborators from an archived task"
+        );
     }
 
     const requesterMembership =
@@ -707,6 +766,15 @@ export async function removeTaskMember(
     if (!requesterMembership) {
         throw new Error(
             "You are not a member of this organization"
+        );
+    }
+
+    if (
+        requesterMembership.role !== "OWNER" &&
+        requesterMembership.role !== "ADMIN"
+    ) {
+        throw new Error(
+            "You do not have permission to manage task members"
         );
     }
 
