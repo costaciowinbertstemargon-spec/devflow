@@ -145,7 +145,7 @@ export async function getOrganizationActivitiesController(
 
         return res.status(500).json({
             status: "error",
-            message: "Fauled to retrieve organization activity",
+            message: "Failed to retrieve organization activity",
         });
     }
 }

@@ -14,6 +14,6 @@ router.get(
     "/organizations/:organizationId/activities",
     authenticate,
     getOrganizationActivitiesController
-)
+);
 
 export default router;
