@@ -8,8 +8,8 @@ export const swaggerDocument = {
     },
     servers: [
         {
-            url: 'http://localhost:5000',
-            description: 'Local development server',
+            url: 'https://devflow-backend-g87w.onrender.com',
+            description: 'Production server',
         },
     ],
     components: {
